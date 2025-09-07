@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Socket.IO Chat</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    #messages { list-style: none; padding: 0; }
+    li { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Chat App</h1>
+  <ul id="messages"></ul>
+  <input id="messageInput" placeholder="Type a message" autocomplete="off" />
+  <button id="sendBtn" onclick="sendMessage()">Send</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("messageInput");
+    const button = document.getElementById("sendBtn");
+
+    // Send message
+    const sendMessage= () => {
+      const msg = input.value;
+      if (msg.trim() === "") return;
+      socket.emit("chat-message", msg);
+      input.value = "";
+    }
+
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") button.click();
+    });
+
+    // Receive message
+    socket.on("chat-message", (data) => {
+      const li = document.createElement("li");
+      li.textContent = `${data.id.substring(0, 5)}: ${data.message}`;
+      messages.appendChild(li);
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+  </script>
+</body>
+</html>
